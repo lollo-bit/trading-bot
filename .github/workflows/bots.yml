@@ -30,16 +30,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
-      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-      ALPACA_PAPER: "true"
-      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      AI4TRADE_TOKEN: ${{ secrets.AI4TRADE_TOKEN }}
       PYTHONIOENCODING: utf-8
       PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
+
+      # Le chiavi arrivano dai Secrets del repository: o un unico Secret APIKEY con tutto il contenuto
+      # del file .env, o Secrets separati con lo stesso nome delle righe di .env. Si ricrea il file .env
+      # (mai salvato nel repository) e nel log compaiono solo i NOMI delle chiavi trovate.
+      - name: Prepara le chiavi
+        env:
+          TUTTO: ${{ secrets.APIKEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          AI4TRADE_TOKEN: ${{ secrets.AI4TRADE_TOKEN }}
+        run: |
+          umask 077
+          printf '%s\n' "$TUTTO" | tr -d '\r' > .env
+          for k in ALPACA_API_KEY ALPACA_SECRET_KEY TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID AI4TRADE_TOKEN; do
+            v="${!k}"
+            if [ -n "$v" ]; then printf '%s=%s\n' "$k" "$v" >> .env; fi
+          done
+          echo "Chiavi trovate (solo i nomi):"
+          grep -oE '^[A-Z0-9_]+=' .env | tr -d '=' | sort -u | sed 's/^/  /'
 
       - name: Scegli il compito
         id: compito

@@ -49,6 +49,8 @@ def market_open() -> bool:
 
 
 def main():
+    from dotenv import load_dotenv
+    load_dotenv(BASE_DIR / ".env")   # su GitHub il file .env viene ricreato dai Secrets a ogni avvio
     task = (sys.argv[1] if len(sys.argv) > 1 else "").strip()
     if not os.getenv("ALPACA_API_KEY") or not os.getenv("ALPACA_SECRET_KEY"):
         say("Le chiavi Alpaca non sono ancora nei Secrets del repository GitHub: non faccio nulla.")
