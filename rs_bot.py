@@ -258,7 +258,8 @@ def execute(trading: TradingClient, sells: list, buys: list, order_ids: list, ra
 def write_report(ranked, held_positions, sells, buys, actions, mode, note, market) -> Path:
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     today = datetime.now(NY).date()
-    path = REPORT_DIR / f"screening-{today}.md"
+    # le prove (dry-run) non sovrascrivono il report vero del giorno
+    path = REPORT_DIR / (f"screening-{today}-prova.md" if mode.startswith("prova") else f"screening-{today}.md")
     top = ranked.head(cfg.MAX_POSITIONS)
     lines = [
         f"# Screening forza relativa – {today}",
