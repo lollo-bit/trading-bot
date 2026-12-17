@@ -33,6 +33,7 @@ from alpaca.trading.client import TradingClient
 from alpaca.trading.enums import AssetClass, AssetStatus, OrderSide, QueryOrderStatus, TimeInForce
 from alpaca.trading.requests import GetAssetsRequest, GetCalendarRequest, GetOrdersRequest, MarketOrderRequest
 
+import ai4trade
 import notify
 import rs_config as cfg
 
@@ -183,7 +184,7 @@ def plan_trades(ranked: pd.DataFrame, held: list):
     return sells, keep, buys
 
 
-def execute(trading: TradingClient, sells: list, buys: list) -> list:
+def execute(trading: TradingClient, sells: list, buys: list, order_ids: list) -> list:
     actions = []
     pending = open_order_symbols(trading)
     for sym in sells:
@@ -191,6 +192,7 @@ def execute(trading: TradingClient, sells: list, buys: list) -> list:
             actions.append(f"VENDITA {sym} saltata: c'è già un ordine aperto")
             continue
         order = trading.close_position(sym)
+        order_ids.append(order.id)
         actions.append(f"VENDITA {sym}: chiusa tutta la posizione (ordine {order.id})")
         log.info("ORDINE VENDITA %s (id %s)", sym, order.id)
 
@@ -211,6 +213,7 @@ def execute(trading: TradingClient, sells: list, buys: list) -> list:
         order = trading.submit_order(MarketOrderRequest(
             symbol=sym, notional=notional, side=OrderSide.BUY, time_in_force=TimeInForce.DAY,
         ))
+        order_ids.append(order.id)
         cash -= notional
         actions.append(f"ACQUISTO {sym}: ${notional:,.2f} (ordine {order.id})")
         log.info("ORDINE ACQUISTO %s per $%.2f (id %s)", sym, notional, order.id)
@@ -314,7 +317,7 @@ def run(args):
     sells, keep, buys = plan_trades(ranked, [p.symbol for p in held_positions])
     log.info("Piano: vendere %s | tenere %s | comprare %s", sells or "-", keep or "-", buys or "-")
 
-    actions, note = [], ""
+    actions, note, order_ids = [], "", []
     if args.dry_run:
         mode, note = "prova (dry-run)", "Modalità prova: nessun ordine inviato."
     elif not trading.get_clock().is_open:
@@ -322,10 +325,14 @@ def run(args):
         log.info(note)
     else:
         mode = "pianificata" if args.scheduled else "manuale"
-        actions = execute(trading, sells, buys)
+        actions = execute(trading, sells, buys, order_ids)
 
     path = write_report(ranked, held_positions, sells, buys, actions, mode, note)
     log.info("Report scritto: %s", path)
+
+    if not args.dry_run:
+        # pubblica su AI-Trader gli ordini eseguiti (anche quelli rimasti indietro da altre esecuzioni)
+        ai4trade.publish_fills(trading, log, order_ids)
 
 
 def main():

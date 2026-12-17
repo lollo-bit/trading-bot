@@ -26,6 +26,7 @@ from alpaca.trading.client import TradingClient
 from alpaca.trading.enums import OrderSide, QueryOrderStatus, TimeInForce
 from alpaca.trading.requests import GetCalendarRequest, GetOrdersRequest, MarketOrderRequest
 
+import ai4trade
 import config
 import notify
 
@@ -141,9 +142,20 @@ def place_order(client: TradingClient, symbol: str, qty: int, side: OrderSide):
     )
     log.info("ORDINE INVIATO: %s %d %s (id %s, stato %s)",
              side.value.upper(), qty, symbol, order.id, order.status)
+    return order
 
 
 def run(args):
+    client = None if args.dry_run else get_trading_client()
+    order_ids = []
+    result = trade(args, client, order_ids)
+    if client is not None and result is not False:
+        # pubblica su AI-Trader gli ordini eseguiti (anche quelli rimasti indietro da altre esecuzioni)
+        ai4trade.publish_fills(client, log, order_ids)
+    return result
+
+
+def trade(args, client, order_ids: list):
     now_ny = datetime.now(NY)
 
     if args.scheduled:
@@ -155,8 +167,6 @@ def run(args):
             log.info("Esecuzione pianificata fuori dalle 9:30 ET (ora NY %s): salto.",
                      now_ny.strftime("%H:%M"))
             return False  # niente notifica per le esecuzioni saltate
-
-    client = None if args.dry_run else get_trading_client()
 
     if client is not None and not is_trading_day(client):
         log.info("Oggi (%s) la borsa USA è chiusa: nessuna operazione.", now_ny.date())
@@ -189,12 +199,12 @@ def run(args):
         if held >= config.TRADE_QTY:
             log.info("Hai già %g azioni %s: acquisto saltato (evita doppi ordini).", held, config.SYMBOL)
             return
-        place_order(client, config.SYMBOL, config.TRADE_QTY, OrderSide.BUY)
+        order_ids.append(place_order(client, config.SYMBOL, config.TRADE_QTY, OrderSide.BUY).id)
     else:
         if held < config.TRADE_QTY:
             log.info("Hai %g azioni %s: niente da vendere (il bot non va allo scoperto).", held, config.SYMBOL)
             return
-        place_order(client, config.SYMBOL, config.TRADE_QTY, OrderSide.SELL)
+        order_ids.append(place_order(client, config.SYMBOL, config.TRADE_QTY, OrderSide.SELL).id)
 
 
 def main():
