@@ -46,3 +46,11 @@
 2026-12-17 17:50:30  INFO     Mercato: SPY 696.15, media 200 giorni 733.47 -> SOTTO: resto in liquidità, non compro
 2026-12-17 17:50:31  INFO     Piano: vendere ['AGL', 'CDNA', 'ETON', 'KOD', 'NTSK', 'ORKA', 'REPL', 'SLN', 'XERS', 'XNCR'] | tenere - | comprare -
 2026-12-17 17:50:31  INFO     Report scritto: C:\Users\loren\Documents\claude code\trading\reports\daily\screening-2026-12-17.md
+2026-12-17 17:18:53  INFO     ===== Avvio bot forza relativa (dry-run) =====
+2026-12-17 17:18:54  INFO     Universo: 4079 azioni. Scarico i prezzi...
+2026-12-17 17:19:30  INFO     Analisi completata in 37 s: 1789 liquide, 87 passano i filtri.
+2026-12-17 17:19:30  INFO     Prime 10: S, SN, PANW, CRL, P, ZS, BIIB, HUM, FTNT, REGN
+2026-12-17 17:19:30  INFO     Mercato: SPY 696.15, media 200 giorni 733.47 -> SOTTO: resto in liquidità, non compro
+2026-12-17 17:19:31  INFO     Piano: vendere ['AGL', 'CDNA', 'ETON', 'KOD', 'NTSK', 'ORKA', 'REPL', 'SLN', 'XERS', 'XNCR'] | tenere - | comprare -
+2026-12-17 17:19:31  INFO     Report scritto: /home/runner/work/trading-bot/trading-bot/reports/daily/screening-2026-12-17.md
+2026-12-17 17:19:31  INFO     ===== Fine =====
