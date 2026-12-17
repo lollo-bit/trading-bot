@@ -1,0 +1,54 @@
+2026-12-16 21:53:23  INFO     ===== Avvio bot (dry-run) =====
+2026-12-16 21:53:25  INFO     AAPL ultima chiusura 2026-12-15: 327.68
+2026-12-16 21:53:25  INFO     SMA20: 347.92 (giorno prima 349.18)
+2026-12-16 21:53:25  INFO     SMA50: 345.70 (giorno prima 345.80)
+2026-12-16 21:53:25  INFO     Nessun incrocio tra gli ultimi due giorni: nessun ordine.
+2026-12-16 21:53:25  INFO     ===== Fine =====
+2026-12-16 21:53:30  INFO     ===== Avvio bot (pianificata) =====
+2026-12-16 21:53:30  INFO     Esecuzione pianificata fuori dalle 9:30 ET (ora NY 15:53): salto.
+2026-12-16 21:53:30  INFO     ===== Fine =====
+2026-12-16 21:54:03  INFO     ===== Avvio bot (pianificata) =====
+2026-12-16 21:54:03  INFO     Esecuzione pianificata fuori dalle 9:30 ET (ora NY 15:54): salto.
+2026-12-16 21:54:03  INFO     ===== Fine =====
+2026-12-16 22:07:49  INFO     ===== Avvio bot (manuale) =====
+2026-12-16 22:07:51  INFO     AAPL ultima chiusura 2026-12-15: 327.68
+2026-12-16 22:07:51  INFO     SMA20: 347.92 (giorno prima 349.18)
+2026-12-16 22:07:51  INFO     SMA50: 345.70 (giorno prima 345.80)
+2026-12-16 22:07:51  INFO     Nessun incrocio tra gli ultimi due giorni: nessun ordine.
+2026-12-16 22:07:51  INFO     ===== Fine =====
+2026-12-16 22:09:23  INFO     ===== Avvio bot (manuale) =====
+2026-12-16 22:09:26  INFO     AAPL ultima chiusura 2026-12-15: 327.68
+2026-12-16 22:09:26  INFO     SMA20: 347.92 (giorno prima 349.18)
+2026-12-16 22:09:26  INFO     SMA50: 345.70 (giorno prima 345.80)
+2026-12-16 22:09:26  INFO     Nessun incrocio tra gli ultimi due giorni: nessun ordine.
+2026-12-16 22:09:26  INFO     ===== Fine =====
+2026-12-16 22:19:18  INFO     ===== Avvio bot (manuale) =====
+2026-12-16 22:19:20  INFO     AAPL ultima chiusura 2026-12-15: 327.68
+2026-12-16 22:19:20  INFO     SMA20: 347.92 (giorno prima 349.18)
+2026-12-16 22:19:20  INFO     SMA50: 345.70 (giorno prima 345.80)
+2026-12-16 22:19:20  INFO     Nessun incrocio tra gli ultimi due giorni: nessun ordine.
+2026-12-16 22:19:20  INFO     ===== Fine =====
+2026-12-17 15:14:39  INFO     ===== Avvio bot (manuale) =====
+2026-12-17 15:14:41  INFO     AAPL ultima chiusura 2026-12-16: 326.57
+2026-12-17 15:14:41  INFO     SMA20: 346.66 (giorno prima 347.92)
+2026-12-17 15:14:41  INFO     SMA50: 345.57 (giorno prima 345.70)
+2026-12-17 15:14:41  INFO     Nessun incrocio tra gli ultimi due giorni: nessun ordine.
+2026-12-17 15:14:41  INFO     ===== Fine =====
+2026-12-17 15:17:28  INFO     ===== Avvio bot (dry-run) =====
+2026-12-17 15:17:28  INFO     AAPL ultima chiusura 2026-12-16: 326.57
+2026-12-17 15:17:28  INFO     SMA20: 346.66 (giorno prima 347.92)
+2026-12-17 15:17:28  INFO     SMA50: 345.57 (giorno prima 345.70)
+2026-12-17 15:17:28  INFO     Nessun incrocio tra gli ultimi due giorni: nessun ordine.
+2026-12-17 15:17:28  INFO     ===== Fine =====
+2026-12-17 15:22:22  INFO     ===== Avvio bot (dry-run) =====
+2026-12-17 15:22:23  INFO     AAPL ultima chiusura 2026-12-16: 326.57
+2026-12-17 15:22:23  INFO     SMA20: 346.66 (giorno prima 347.92)
+2026-12-17 15:22:23  INFO     SMA50: 345.57 (giorno prima 345.70)
+2026-12-17 15:22:23  INFO     Nessun incrocio tra gli ultimi due giorni: nessun ordine.
+2026-12-17 15:22:23  INFO     ===== Fine =====
+2026-12-17 15:30:04  INFO     ===== Avvio bot (pianificata) =====
+2026-12-17 15:30:07  INFO     AAPL ultima chiusura 2026-12-16: 326.57
+2026-12-17 15:30:07  INFO     SMA20: 346.66 (giorno prima 347.92)
+2026-12-17 15:30:07  INFO     SMA50: 345.57 (giorno prima 345.70)
+2026-12-17 15:30:07  INFO     Nessun incrocio tra gli ultimi due giorni: nessun ordine.
+2026-12-17 15:30:07  INFO     ===== Fine =====

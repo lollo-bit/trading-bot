@@ -1,0 +1,42 @@
+2026-12-16 22:24:06  INFO     ===== Avvio bot forza relativa (dry-run) =====
+2026-12-16 22:24:08  INFO     Universo: 4077 azioni. Scarico i prezzi...
+2026-12-16 22:25:10  INFO     Analisi completata in 64 s: 1788 liquide, 352 passano i filtri.
+2026-12-16 22:25:10  INFO     Prime 10: KOD, CDNA, XERS, NTSK, SLN, REPL, XNCR, ETON, ATEX, MBX
+2026-12-16 22:25:10  INFO     Piano: vendere - | tenere - | comprare ['KOD', 'CDNA', 'XERS', 'NTSK', 'SLN', 'REPL', 'XNCR', 'ETON', 'ATEX', 'MBX']
+2026-12-16 22:25:10  INFO     Report scritto: C:\Users\loren\Documents\claude code\trading\reports\daily\screening-2026-12-16.md
+2026-12-16 22:25:10  INFO     ===== Fine =====
+2026-12-16 22:25:29  INFO     ===== Avvio bot forza relativa (pianificata) =====
+2026-12-16 22:25:29  INFO     Esecuzione pianificata fuori dalla finestra 9:30-10:00 ET (ora NY 16:25): salto.
+2026-12-16 22:25:29  INFO     ===== Fine =====
+2026-12-17 15:14:42  INFO     ===== Avvio bot forza relativa (manuale) =====
+2026-12-17 15:14:43  INFO     Universo: 4077 azioni. Scarico i prezzi...
+2026-12-17 15:15:31  INFO     Analisi completata in 49 s: 1789 liquide, 366 passano i filtri.
+2026-12-17 15:15:31  INFO     Prime 10: KOD, AGL, CDNA, XERS, NTSK, SLN, ETON, XNCR, REPL, ORKA
+2026-12-17 15:15:31  INFO     Piano: vendere - | tenere - | comprare ['KOD', 'AGL', 'CDNA', 'XERS', 'NTSK', 'SLN', 'ETON', 'XNCR', 'REPL', 'ORKA']
+2026-12-17 15:15:31  INFO     Mercato chiuso: nessun ordine inviato, solo analisi.
+2026-12-17 15:15:31  INFO     Report scritto: C:\Users\loren\Documents\claude code\trading\reports\daily\screening-2026-12-17.md
+2026-12-17 15:15:31  INFO     ===== Fine =====
+2026-12-17 15:22:24  INFO     ===== Avvio bot forza relativa (dry-run) =====
+2026-12-17 15:22:27  INFO     Universo: 4079 azioni. Scarico i prezzi...
+2026-12-17 15:23:19  INFO     Analisi completata in 55 s: 1789 liquide, 366 passano i filtri.
+2026-12-17 15:23:19  INFO     Prime 10: KOD, AGL, CDNA, XERS, NTSK, SLN, ETON, XNCR, REPL, ORKA
+2026-12-17 15:23:19  INFO     Piano: vendere - | tenere - | comprare ['KOD', 'AGL', 'CDNA', 'XERS', 'NTSK', 'SLN', 'ETON', 'XNCR', 'REPL', 'ORKA']
+2026-12-17 15:23:19  INFO     Report scritto: C:\Users\loren\Documents\claude code\trading\reports\daily\screening-2026-12-17.md
+2026-12-17 15:23:20  INFO     ===== Fine =====
+2026-12-17 15:31:01  INFO     ===== Avvio bot forza relativa (pianificata) =====
+2026-12-17 15:31:03  INFO     Universo: 4079 azioni. Scarico i prezzi...
+2026-12-17 15:31:45  INFO     Analisi completata in 43 s: 1789 liquide, 366 passano i filtri.
+2026-12-17 15:31:45  INFO     Prime 10: KOD, AGL, CDNA, XERS, NTSK, SLN, ETON, XNCR, REPL, ORKA
+2026-12-17 15:31:45  INFO     Piano: vendere - | tenere - | comprare ['KOD', 'AGL', 'CDNA', 'XERS', 'NTSK', 'SLN', 'ETON', 'XNCR', 'REPL', 'ORKA']
+2026-12-17 15:31:45  INFO     ORDINE ACQUISTO KOD per $90.00 (id 16d26cd8-71e3-4993-8c5a-96bee9f160ad)
+2026-12-17 15:31:46  INFO     ORDINE ACQUISTO AGL per $90.00 (id 6627625f-ae16-4559-b412-f91db77802ce)
+2026-12-17 15:31:46  INFO     ORDINE ACQUISTO CDNA per $90.00 (id 6d62a16d-e063-4216-991c-08b3e70d2cec)
+2026-12-17 15:31:46  INFO     ORDINE ACQUISTO XERS per $90.00 (id d9b57076-5080-4c38-b9e5-a2f324018302)
+2026-12-17 15:31:46  INFO     ORDINE ACQUISTO NTSK per $90.00 (id a93a58e9-c4e7-43cb-b50c-c0af7e9b3818)
+2026-12-17 15:31:46  INFO     ORDINE ACQUISTO SLN per $90.00 (id ded2b215-229c-4525-8919-48615ca6f949)
+2026-12-17 15:31:46  INFO     ORDINE ACQUISTO ETON per $90.00 (id 46b37475-d920-47e8-922e-8322d77a6545)
+2026-12-17 15:31:47  INFO     ORDINE ACQUISTO XNCR per $90.00 (id 96162129-df28-4b1f-a705-cedf1cfcf175)
+2026-12-17 15:31:47  INFO     ORDINE ACQUISTO REPL per $90.00 (id 473f36ce-842f-4122-9141-e5776536c09c)
+2026-12-17 15:31:47  INFO     ORDINE ACQUISTO ORKA per $90.00 (id ff7ec3bb-c982-4bae-bb89-8bf7b1c74d29)
+2026-12-17 15:31:47  INFO     Report scritto: C:\Users\loren\Documents\claude code\trading\reports\daily\screening-2026-12-17.md
+2026-12-17 15:31:47  INFO     ===== Fine =====
