@@ -6,8 +6,9 @@ CAGR = rendimento medio annuo, MaxDD = calo massimo dal picco, Calmar = CAGR / |
 
 ## Regola per decidere se una variante è migliore (fissa)
 
-Il report settimanale del sabato la applica e PROPONE la modifica; per ora la modifica la applica
-Claude in chat quando l'utente risponde.
+Ogni sabato l'attività "Miglioramento settimanale bot trading" la applica e, se una variante passa,
+modifica rs_config.py da sola, la verifica, la registra qui e la carica su GitHub
+(autorizzato dall'utente il 2026-12-17). Ogni modifica si può annullare con git.
 
 Una variante del backtest può sostituire la strategia attuale solo se, rispetto a "attuale (rs_config)":
 1. IS Calmar migliore di almeno 0,15;
