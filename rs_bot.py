@@ -23,6 +23,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
 from dotenv import load_dotenv
 from alpaca.data.enums import Adjustment, DataFeed
@@ -122,41 +123,60 @@ def fetch_bars(data: StockHistoricalDataClient, symbols: list) -> pd.DataFrame:
     return bars[dates < datetime.now(NY).date()]
 
 
+def market_trend(bars: pd.DataFrame) -> dict:
+    """Filtro di mercato: SPY sopra o sotto la sua media a 200 giorni."""
+    try:
+        c = bars.xs(cfg.MARKET_SYMBOL, level="symbol")["close"].to_numpy()
+    except KeyError:
+        raise RuntimeError(f"Mancano i prezzi di {cfg.MARKET_SYMBOL}: non posso valutare il mercato")
+    sma = c[-cfg.MARKET_SMA:].mean()
+    return {"ok": bool(c[-1] > sma), "close": float(c[-1]), "sma": float(sma)}
+
+
 def compute_table(bars: pd.DataFrame) -> pd.DataFrame:
     last_day = bars.index.get_level_values("timestamp").max()
     need = max(cfg.RS_WEIGHTS) + 1
     rows = []
     for sym, g in bars.groupby(level="symbol"):
-        if len(g) < need or g.index[-1][1] != last_day:   # storia troppo corta o titolo fermo
+        if sym == cfg.MARKET_SYMBOL or len(g) < 40 or g.index[-1][1] != last_day:   # titolo fermo
             continue
         c, h, v = g["close"].to_numpy(), g["high"].to_numpy(), g["volume"].to_numpy()
         price = c[-1]
-        rets = {n: price / c[-1 - n] - 1 for n in cfg.RS_WEIGHTS}
-        rows.append({
-            "symbol": sym,
-            "price": price,
-            "dollar_volume": float((c[-20:] * v[-20:]).mean()),
-            "sma50": c[-50:].mean(),
-            "sma200": c[-200:].mean(),
-            "high52": h[-252:].max(),
-            "r3m": rets[63], "r6m": rets[126], "r12m": rets[252],
-            "score": sum(w * rets[n] for n, w in cfg.RS_WEIGHTS.items()),
-        })
+        row = {"symbol": sym, "price": price, "dv60": float((c[-60:] * v[-60:]).mean())}
+        if len(g) >= need:   # serve un anno di storia per il punteggio
+            rets = {n: price / c[-1 - n] - 1 for n in cfg.RS_WEIGHTS}
+            recent = c[-(cfg.GAP_LOOKBACK + 1):]
+            row.update({
+                "dollar_volume": float((c[-20:] * v[-20:]).mean()),
+                "sma50": c[-50:].mean(),
+                "sma200": c[-200:].mean(),
+                "high52": h[-252:].max(),
+                "max_move": float(np.max(np.abs(np.diff(recent) / recent[:-1]))),
+                "vol20": float(np.mean(np.abs(np.diff(c[-21:]) / c[-21:-1]))),
+                "r3m": rets[63], "r6m": rets[126], "r12m": rets[252],
+                "score": sum(w * rets[n] for n, w in cfg.RS_WEIGHTS.items()),
+            })
+        rows.append(row)
     table = pd.DataFrame(rows).set_index("symbol")
     table.attrs["last_day"] = pd.Timestamp(last_day).tz_convert(NY).date()
     return table
 
 
 def rank_stocks(table: pd.DataFrame) -> pd.DataFrame:
-    liquid = table[(table.price >= cfg.MIN_PRICE) & (table.dollar_volume >= cfg.MIN_DOLLAR_VOLUME)].copy()
+    table = table.copy()
+    table["dv_rank"] = table.dv60.rank(ascending=False)
+    full = table[table.score.notna()]
+    liquid = full[(full.price >= cfg.MIN_PRICE) & (full.dollar_volume >= cfg.MIN_DOLLAR_VOLUME)].copy()
     liquid["rs_pct"] = liquid.score.rank(pct=True) * 100
     liquid["from_high"] = liquid.price / liquid.high52 - 1
     trend = (liquid.price > liquid.sma50) & (liquid.sma50 > liquid.sma200)
     near_high = liquid.from_high >= -cfg.MAX_FROM_HIGH
-    ranked = liquid[trend & near_high].sort_values("score", ascending=False)
+    big = liquid.dv_rank <= cfg.UNIVERSE_TOP
+    calm = liquid.max_move <= cfg.MAX_DAILY_MOVE
+    ranked = liquid[trend & near_high & big & calm].sort_values("score", ascending=False)
     ranked = ranked[~ranked.index.isin(cfg.EXCLUDE)]
     ranked["rank"] = range(1, len(ranked) + 1)
-    ranked.attrs.update(table.attrs, liquid=len(liquid), total=len(table))
+    ranked.attrs.update(table.attrs, liquid=len(liquid), total=len(table), big=int(big.sum()))
     return ranked
 
 
@@ -165,7 +185,8 @@ def why(row) -> str:
         f"Forza relativa nel {row.rs_pct:.0f}° percentile delle azioni liquide: "
         f"{row.r3m:+.0%} in 3 mesi, {row.r6m:+.0%} in 6, {row.r12m:+.0%} in 12. "
         f"Prezzo sopra le medie a 50 e 200 giorni, {abs(row.from_high):.0%} sotto il massimo di 52 settimane; "
-        f"scambi medi ${row.dollar_volume / 1e6:,.0f} mln al giorno."
+        f"{row.dv_rank:.0f}ª azione più scambiata (${row.dollar_volume / 1e6:,.0f} mln al giorno), "
+        f"movimento giornaliero massimo negli ultimi {cfg.GAP_LOOKBACK} giorni {row.max_move:.0%}."
     )
 
 
@@ -175,7 +196,9 @@ def open_order_symbols(trading: TradingClient) -> set:
     return {o.symbol for o in trading.get_orders(GetOrdersRequest(status=QueryOrderStatus.OPEN))}
 
 
-def plan_trades(ranked: pd.DataFrame, held: list):
+def plan_trades(ranked: pd.DataFrame, held: list, market_ok: bool = True):
+    if cfg.MARKET_FILTER and not market_ok:
+        return list(held), [], []   # mercato in calo: vende tutto e non compra
     rank_of = ranked["rank"].to_dict()
     sells = [s for s in held if rank_of.get(s, 10**9) > cfg.EXIT_RANK]
     keep = [s for s in held if s not in sells]
@@ -184,7 +207,15 @@ def plan_trades(ranked: pd.DataFrame, held: list):
     return sells, keep, buys
 
 
-def execute(trading: TradingClient, sells: list, buys: list, order_ids: list) -> list:
+def position_pct(ranked: pd.DataFrame, sym: str) -> float:
+    if cfg.POSITION_SIZING == "volatility":
+        vol = ranked.at[sym, "vol20"]
+        if vol > 0:
+            return min(cfg.VOL_TARGET / vol, cfg.MAX_POSITION_PCT)
+    return cfg.POSITION_PCT
+
+
+def execute(trading: TradingClient, sells: list, buys: list, order_ids: list, ranked=None) -> list:
     actions = []
     pending = open_order_symbols(trading)
     for sym in sells:
@@ -200,8 +231,9 @@ def execute(trading: TradingClient, sells: list, buys: list, order_ids: list) ->
         pytime.sleep(5)   # lascia eseguire le vendite prima di calcolare la liquidità
     account = trading.get_account()
     cash = float(account.cash)
-    target = round(float(account.equity) * cfg.POSITION_PCT, 2)
+    equity = float(account.equity)
     for sym in buys:
+        target = round(equity * (position_pct(ranked, sym) if ranked is not None else cfg.POSITION_PCT), 2)
         if sym in pending:
             actions.append(f"ACQUISTO {sym} saltato: c'è già un ordine aperto")
             continue
@@ -222,7 +254,7 @@ def execute(trading: TradingClient, sells: list, buys: list, order_ids: list) ->
 
 # ---------------------------------------------------------------- report
 
-def write_report(ranked, held_positions, sells, buys, actions, mode, note) -> Path:
+def write_report(ranked, held_positions, sells, buys, actions, mode, note, market) -> Path:
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     today = datetime.now(NY).date()
     path = REPORT_DIR / f"screening-{today}.md"
@@ -232,7 +264,11 @@ def write_report(ranked, held_positions, sells, buys, actions, mode, note) -> Pa
         "",
         f"Modalità: **{mode}** · Dati fino alla chiusura del {ranked.attrs['last_day']} · "
         f"Azioni analizzate: {ranked.attrs['total']:,} · liquide: {ranked.attrs['liquid']:,} · "
-        f"in trend e vicine ai massimi: {len(ranked):,}",
+        f"tra le {cfg.UNIVERSE_TOP} più scambiate, in trend, vicine ai massimi e senza salti: {len(ranked):,}",
+        "",
+        f"Mercato: {cfg.MARKET_SYMBOL} {market['close']:,.2f} contro media a {cfg.MARKET_SMA} giorni "
+        f"{market['sma']:,.2f} → " + ("**sopra: si compra**" if market["ok"] else
+                                      "**sotto: il bot resta in liquidità e non compra**"),
         "",
     ]
     if note:
@@ -277,7 +313,12 @@ def write_report(ranked, held_positions, sells, buys, actions, mode, note) -> Pa
         "## Regole usate",
         "",
         f"- Azioni USA ordinarie su {', '.join(cfg.EXCHANGES)}, prezzo ≥ ${cfg.MIN_PRICE:.0f}, "
-        f"scambi medi ≥ ${cfg.MIN_DOLLAR_VOLUME / 1e6:.0f} mln/giorno, almeno 1 anno di storia.",
+        f"scambi medi ≥ ${cfg.MIN_DOLLAR_VOLUME / 1e6:.0f} mln/giorno, almeno 1 anno di storia, "
+        f"tra le {cfg.UNIVERSE_TOP} più scambiate degli ultimi 60 giorni.",
+        f"- Esclusi i titoli con un movimento di oltre il {cfg.MAX_DAILY_MOVE:.0%} in un giorno negli ultimi "
+        f"{cfg.GAP_LOOKBACK} giorni.",
+        f"- Filtro di mercato: con {cfg.MARKET_SYMBOL} sotto la media a {cfg.MARKET_SMA} giorni vende tutto "
+        "e non compra.",
         "- Trend: prezzo sopra la media a 50 giorni e media a 50 sopra quella a 200; "
         f"non più del {cfg.MAX_FROM_HIGH:.0%} sotto il massimo di 52 settimane.",
         "- Punteggio: 40% rendimento a 3 mesi + 20% ciascuno a 6, 9 e 12 mesi.",
@@ -307,14 +348,17 @@ def run(args):
     t0 = pytime.time()
     symbols = stock_universe(trading)
     log.info("Universo: %d azioni. Scarico i prezzi...", len(symbols))
-    bars = fetch_bars(data, symbols)
+    bars = fetch_bars(data, symbols + [cfg.MARKET_SYMBOL])
+    market = market_trend(bars)
     ranked = rank_stocks(compute_table(bars))
     log.info("Analisi completata in %.0f s: %d liquide, %d passano i filtri.",
              pytime.time() - t0, ranked.attrs["liquid"], len(ranked))
     log.info("Prime 10: %s", ", ".join(ranked.index[:cfg.MAX_POSITIONS]))
+    log.info("Mercato: %s %.2f, media %d giorni %.2f -> %s", cfg.MARKET_SYMBOL, market["close"], cfg.MARKET_SMA,
+             market["sma"], "sopra, si compra" if market["ok"] else "SOTTO: resto in liquidità, non compro")
 
     held_positions = [p for p in trading.get_all_positions() if p.symbol not in cfg.EXCLUDE]
-    sells, keep, buys = plan_trades(ranked, [p.symbol for p in held_positions])
+    sells, keep, buys = plan_trades(ranked, [p.symbol for p in held_positions], market["ok"])
     log.info("Piano: vendere %s | tenere %s | comprare %s", sells or "-", keep or "-", buys or "-")
 
     actions, note, order_ids = [], "", []
@@ -325,9 +369,9 @@ def run(args):
         log.info(note)
     else:
         mode = "pianificata" if args.scheduled else "manuale"
-        actions = execute(trading, sells, buys, order_ids)
+        actions = execute(trading, sells, buys, order_ids, ranked)
 
-    path = write_report(ranked, held_positions, sells, buys, actions, mode, note)
+    path = write_report(ranked, held_positions, sells, buys, actions, mode, note, market)
     log.info("Report scritto: %s", path)
 
     if not args.dry_run:
