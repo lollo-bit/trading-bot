@@ -168,6 +168,8 @@ def run(args) -> bool:
         return False   # borsa chiusa: esce in silenzio
 
     if not cfg.LEADERS:
+        if args.scheduled:
+            return False   # nessun trader scelto: esce in silenzio (gira ogni 20 minuti)
         log.info("Nessun trader da copiare: metti i loro ID in copy_config.py (li trovi con: python ai4trade.py leaders)")
         return not args.scheduled
 

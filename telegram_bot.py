@@ -11,8 +11,9 @@
 È di sola lettura: da Telegram non si possono inviare né annullare ordini.
 
 Uso:
-    python telegram_bot.py           # resta acceso (lo avvia l'attività pianificata di Windows)
-    python telegram_bot.py --once    # una sola lettura di comandi e operazioni, poi esce (per prova)
+    python telegram_bot.py           # resta acceso e risponde subito (sul PC)
+    python telegram_bot.py --once    # legge i messaggi arrivati, risponde ed esce: è il modo in cui gira
+                                     # su GitHub Actions, ogni 20 minuti (vedi .github/workflows/telegram.yml)
 """
 
 import json
@@ -39,8 +40,8 @@ STATE_FILE = BASE_DIR / "state" / "telegram_bot.json"
 NY = ZoneInfo("America/New_York")
 ROME = ZoneInfo("Europe/Rome")
 SINGLE_INSTANCE_PORT = 47201      # impedisce di avere due copie accese insieme
-FILL_CHECK_SECONDS = 60
-MAX_COMMAND_AGE = 600             # ignora comandi più vecchi di 10 minuti (es. scritti a PC spento)
+MAX_COMMAND_AGE = 600             # sul PC: ignora comandi più vecchi di 10 minuti (es. scritti a PC spento)
+MAX_COMMAND_AGE_ONCE = 3600       # su GitHub (controllo ogni 20 minuti, a volte in ritardo): 1 ora
 
 KEYBOARD = json.dumps({
     "keyboard": [[{"text": "💰 Saldo"}, {"text": "📊 Posizioni"}], [{"text": "📋 Ordini"}, {"text": "❓ Aiuto"}]],
@@ -195,52 +196,16 @@ TEXT_AIUTO = (
     "/posizioni – azioni in portafoglio con guadagno/perdita\n"
     "/ordini – ordini di oggi\n\n"
     "Ti scrivo da solo ogni volta che un ordine viene eseguito.\n"
+    "I comandi li leggo ogni 20 minuti circa (dalle 7 a mezzanotte): la risposta può arrivare con un po' di ritardo.\n"
     "Da qui puoi solo guardare: gli ordini li fanno i bot."
 )
 COMMANDS = {"/saldo": text_saldo, "/posizioni": text_posizioni, "/ordini": text_ordini}
 
 
-# ---------------------------------------------------------------- avvisi sulle operazioni
-
-def fill_messages(accs: dict, state: dict) -> list:
-    """Messaggi per gli ordini chiusi (eseguiti o no) dopo l'ultimo controllo."""
-    since = datetime.fromisoformat(state["since"])
-    seen = set(state.get("notified", []))
-    messages = []
-    for name, client in accs.items():
-        orders = client.get_orders(GetOrdersRequest(
-            status=QueryOrderStatus.CLOSED, after=datetime.now(timezone.utc) - timedelta(days=3), limit=500))
-        for o in sorted(orders, key=lambda o: o.updated_at or o.created_at):
-            oid = str(o.id)
-            closed_at = o.filled_at or o.updated_at
-            if oid in seen or not closed_at or closed_at < since:
-                continue
-            side = "Acquisto" if o.side.value == "buy" else "Vendita"
-            if o.status == OrderStatus.FILLED:
-                head = f"✅ {side} eseguito: {o.symbol}"
-            elif o.status in FINAL_NOT_FILLED:
-                partial = " (eseguito in parte)" if float(o.filled_qty or 0) else ""
-                head = f"⚠️ {side} {o.symbol} non eseguito: ordine {o.status.value}{partial}"
-            else:
-                continue
-            suffix = "" if len(accs) == 1 else f"\nConto {name}"
-            messages.append((oid, f"{head}\n{order_detail(o)}{suffix}"))
-            seen.add(oid)
-    return messages
-
-
-def check_fills(token: str, chat_id: str, accs: dict, state: dict):
-    for oid, text in fill_messages(accs, state):
-        reply(token, chat_id, text)
-        state.setdefault("notified", []).append(oid)
-        save_state(state)
-        log.info("Avviso inviato: %s", text.replace("\n", " | "))
-    state["notified"] = state.get("notified", [])[-1000:]
-
-
 # ---------------------------------------------------------------- comandi
 
-def handle_updates(token: str, chat_id: str, accs: dict, state: dict, timeout: int) -> None:
+def handle_updates(token: str, chat_id: str, accs: dict, state: dict, timeout: int,
+                   max_age: int = MAX_COMMAND_AGE) -> None:
     updates = notify._api(token, "getUpdates", {
         "offset": state.get("offset", 0), "timeout": timeout, "allowed_updates": json.dumps(["message"]),
     }, timeout=timeout + 15).get("result", [])
@@ -251,7 +216,7 @@ def handle_updates(token: str, chat_id: str, accs: dict, state: dict, timeout: i
         if str(msg.get("chat", {}).get("id")) != chat_id:
             log.warning("Messaggio ignorato da una chat sconosciuta (%s)", msg.get("chat", {}).get("id"))
             continue
-        if time.time() - msg.get("date", 0) > MAX_COMMAND_AGE:
+        if time.time() - msg.get("date", 0) > max_age:
             continue
         text = (msg.get("text") or "").strip()
         cmd = BUTTONS.get(text.lower(), text.split("@")[0].split(" ")[0].lower())
@@ -285,24 +250,24 @@ def main():
 
     accs = accounts()
     state = load_state()
-    if "since" not in state:   # prima accensione: avvisa solo per le operazioni da adesso in poi
-        state["since"] = datetime.now(timezone.utc).isoformat()
-        save_state(state)
+    if once:
+        # Su GitHub non resta nulla tra un'esecuzione e l'altra: Telegram stesso tiene i messaggi non ancora
+        # confermati. Li leggo, rispondo e poi li confermo, così non vengono ripresi la volta dopo.
+        handle_updates(token, chat_id, accs, state, timeout=0, max_age=MAX_COMMAND_AGE_ONCE)
+        if "offset" in state:
+            notify._api(token, "getUpdates", {"offset": state["offset"], "timeout": 0, "limit": 1})
+        return
     log.info("Bot Telegram acceso (conti: %s)", ", ".join(accs))
 
     errors = 0
     while True:
         try:
-            handle_updates(token, chat_id, accs, state, timeout=0 if once else 25)
+            handle_updates(token, chat_id, accs, state, timeout=25)
             errors = 0
         except Exception as exc:  # rete assente, PC appena risvegliato, Alpaca o Telegram giù...
             errors += 1
             log.warning("Problema temporaneo (%s): riprovo", exc)
-            if once:
-                raise
             time.sleep(min(10 * errors, 300))
-        if once:
-            return
 
 
 if __name__ == "__main__":

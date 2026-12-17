@@ -9,6 +9,6 @@ state/*
 !state/cloud_runs.json
 !state/daily_report.json
 !state/ai4trade_published.json
-# log dei programmi che restano sul PC
+!state/copy_bot.json
+# log del bot Telegram (solo diagnostica, non serve salvarlo)
 logs/telegram_bot.log*
-logs/copy_bot.log*

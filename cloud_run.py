@@ -3,6 +3,7 @@
     python cloud_run.py mattina   # bot medie AAPL + bot forza relativa, una sola volta al giorno, a borsa aperta
     python cloud_run.py sera      # report serale + pubblicazione su AI-Trader degli ordini rimasti indietro
     python cloud_run.py prova     # i due bot in modalità prova (nessun ordine): serve a controllare che tutto vada
+    python cloud_run.py frequente # ogni 20 minuti: risponde ai comandi Telegram e fa girare il bot copia
 
 GitHub avvia il workflow più volte (orari in UTC, ora legale e solare, più una riserva se GitHub salta
 un'esecuzione): questo script decide se c'è davvero qualcosa da fare.
@@ -83,11 +84,15 @@ def main():
         rc = run("bot.py", "--cloud")
         return run("rs_bot.py", "--cloud") or rc
 
+    if task == "frequente":
+        rc = run("telegram_bot.py", "--once")
+        return run("copy_bot.py", "--scheduled") or rc
+
     if task == "sera":
         rc = run("daily_report.py", "--scheduled")
         return run("ai4trade.py", "sync") or rc
 
-    say(f"Compito sconosciuto: {task!r} (usa mattina, sera o prova)")
+    say(f"Compito sconosciuto: {task!r} (usa mattina, sera, frequente o prova)")
     return 1
 
 
