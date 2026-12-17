@@ -35,6 +35,7 @@ from alpaca.trading.enums import AssetClass, AssetStatus, OrderSide, QueryOrderS
 from alpaca.trading.requests import GetAssetsRequest, GetCalendarRequest, GetOrdersRequest, MarketOrderRequest
 
 import ai4trade
+import fills
 import notify
 import rs_config as cfg
 
@@ -341,6 +342,9 @@ def run(args):
         return False  # niente notifica per le esecuzioni saltate
 
     trading, data = get_clients()
+    if args.cloud and not trading.get_clock().is_open:
+        log.info("Borsa USA chiusa in questo momento: nessuna operazione.")
+        return False
     if args.scheduled and not trading.get_calendar(GetCalendarRequest(start=now_ny.date(), end=now_ny.date())):
         log.info("Oggi (%s) la borsa USA è chiusa: nessuna operazione.", now_ny.date())
         return
@@ -368,12 +372,14 @@ def run(args):
         mode, note = "manuale", "Mercato chiuso: nessun ordine inviato, solo analisi."
         log.info(note)
     else:
-        mode = "pianificata" if args.scheduled else "manuale"
+        mode = "GitHub" if args.cloud else ("pianificata" if args.scheduled else "manuale")
         actions = execute(trading, sells, buys, order_ids, ranked)
 
     path = write_report(ranked, held_positions, sells, buys, actions, mode, note, market)
     log.info("Report scritto: %s", path)
 
+    if order_ids:
+        fills.report_fills(trading, order_ids, log)   # avviso Telegram con l'esito di ogni ordine
     if not args.dry_run:
         # pubblica su AI-Trader gli ordini eseguiti (anche quelli rimasti indietro da altre esecuzioni)
         ai4trade.publish_fills(trading, log, order_ids)
@@ -383,12 +389,13 @@ def main():
     parser = argparse.ArgumentParser(description="Bot a forza relativa su Alpaca paper trading")
     parser.add_argument("--dry-run", action="store_true", help="analisi e report senza ordini")
     parser.add_argument("--scheduled", action="store_true", help="procede solo tra le 9:30 e le 10:00 ET")
+    parser.add_argument("--cloud", action="store_true", help="esecuzione da GitHub Actions: solo a borsa aperta")
     args = parser.parse_args()
 
     setup_logging()
     collector = notify.Collector()
     log.addHandler(collector)
-    mode = "dry-run" if args.dry_run else ("pianificata" if args.scheduled else "manuale")
+    mode = "dry-run" if args.dry_run else ("GitHub" if args.cloud else ("pianificata" if args.scheduled else "manuale"))
     log.info("===== Avvio bot forza relativa (%s) =====", mode)
     try:
         if run(args) is not False:

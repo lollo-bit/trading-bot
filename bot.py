@@ -28,6 +28,7 @@ from alpaca.trading.requests import GetCalendarRequest, GetOrdersRequest, Market
 
 import ai4trade
 import config
+import fills
 import notify
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -60,14 +61,39 @@ def fetch_closes(symbol: str, days: int) -> pd.Series:
     La barra di oggi viene esclusa: a mercato aperto è ancora parziale.
     """
     # 1 anno di calendario copre abbondantemente 100 giorni di borsa
-    history = yf.Ticker(symbol).history(period="1y", interval="1d", auto_adjust=True)
+    try:
+        history = yf.Ticker(symbol).history(period="1y", interval="1d", auto_adjust=True)
+    except Exception as exc:
+        log.warning("yfinance non risponde (%s): uso i dati di Alpaca", exc)
+        history = pd.DataFrame()
     if history.empty:
-        raise RuntimeError(f"Nessun dato ricevuto da yfinance per {symbol}")
-
-    closes = history["Close"].dropna()
+        # Yahoo a volte blocca i server cloud (GitHub Actions): stessi prezzi giornalieri presi da Alpaca
+        closes = fetch_closes_alpaca(symbol)
+    else:
+        closes = history["Close"].dropna()
     today_ny = datetime.now(NY).date()
     closes = closes[[ts.date() < today_ny for ts in closes.index]]
     return closes.tail(days)
+
+
+def fetch_closes_alpaca(symbol: str) -> pd.Series:
+    from datetime import timedelta
+    from alpaca.data.enums import Adjustment, DataFeed
+    from alpaca.data.historical import StockHistoricalDataClient
+    from alpaca.data.requests import StockBarsRequest
+    from alpaca.data.timeframe import TimeFrame
+    load_dotenv(BASE_DIR / ".env")
+    data = StockHistoricalDataClient(os.getenv("ALPACA_API_KEY"), os.getenv("ALPACA_SECRET_KEY"))
+    end = datetime.now(NY) - timedelta(minutes=16)
+    bars = data.get_stock_bars(StockBarsRequest(
+        symbol_or_symbols=symbol, timeframe=TimeFrame.Day, start=end - timedelta(days=365), end=end,
+        adjustment=Adjustment.ALL, feed=DataFeed.SIP,
+    )).df
+    if bars.empty:
+        raise RuntimeError(f"Nessun dato ricevuto per {symbol} né da yfinance né da Alpaca")
+    closes = bars.xs(symbol, level="symbol")["close"]
+    closes.index = closes.index.tz_convert(NY)
+    return closes
 
 
 def detect_crossover(closes: pd.Series, short_window: int, long_window: int):
@@ -149,6 +175,8 @@ def run(args):
     client = None if args.dry_run else get_trading_client()
     order_ids = []
     result = trade(args, client, order_ids)
+    if client is not None and order_ids:
+        fills.report_fills(client, order_ids, log)   # avviso Telegram con l'esito di ogni ordine
     if client is not None and result is not False:
         # pubblica su AI-Trader gli ordini eseguiti (anche quelli rimasti indietro da altre esecuzioni)
         ai4trade.publish_fills(client, log, order_ids)
@@ -167,6 +195,10 @@ def trade(args, client, order_ids: list):
             log.info("Esecuzione pianificata fuori dalle 9:30 ET (ora NY %s): salto.",
                      now_ny.strftime("%H:%M"))
             return False  # niente notifica per le esecuzioni saltate
+
+    if args.cloud and client is not None and not client.get_clock().is_open:
+        log.info("Borsa USA chiusa in questo momento: nessuna operazione.")
+        return False
 
     if client is not None and not is_trading_day(client):
         log.info("Oggi (%s) la borsa USA è chiusa: nessuna operazione.", now_ny.date())
@@ -212,12 +244,14 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="mostra il segnale senza inviare ordini")
     parser.add_argument("--scheduled", action="store_true",
                         help="procede solo tra le 9:25 e le 9:45 ora di New York")
+    parser.add_argument("--cloud", action="store_true",
+                        help="esecuzione da GitHub Actions: procede solo a borsa aperta")
     args = parser.parse_args()
 
     setup_logging()
     collector = notify.Collector()
     log.addHandler(collector)
-    mode = "dry-run" if args.dry_run else ("pianificata" if args.scheduled else "manuale")
+    mode = "dry-run" if args.dry_run else ("GitHub" if args.cloud else ("pianificata" if args.scheduled else "manuale"))
     log.info("===== Avvio bot (%s) =====", mode)
     try:
         if run(args) is not False:

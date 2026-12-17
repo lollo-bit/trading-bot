@@ -3,5 +3,12 @@
 !requirements.txt
 __pycache__/
 .venv/
-state/
 data_cache/
+# stato: solo quello usato da GitHub Actions va nel repository
+state/*
+!state/cloud_runs.json
+!state/daily_report.json
+!state/ai4trade_published.json
+# log dei programmi che restano sul PC
+logs/telegram_bot.log*
+logs/copy_bot.log*

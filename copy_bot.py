@@ -36,6 +36,7 @@ from alpaca.trading.requests import GetOrdersRequest, MarketOrderRequest
 
 import ai4trade
 import copy_config as cfg
+import fills
 import notify
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -125,15 +126,15 @@ def target_portfolio(trading: TradingClient) -> list:
 
 # ---------------------------------------------------------------- ordini
 
-def execute(trading: TradingClient, sells: list, buys: list) -> int:
+def execute(trading: TradingClient, sells: list, buys: list) -> list:
     pending = {o.symbol for o in trading.get_orders(GetOrdersRequest(status=QueryOrderStatus.OPEN))}
-    count = 0
+    order_ids = []
     for sym in sells:
         if sym in pending:
             log.info("VENDITA %s saltata: c'è già un ordine aperto", sym)
             continue
         order = trading.close_position(sym)
-        count += 1
+        order_ids.append(order.id)
         log.info("ORDINE VENDITA %s: chiusa tutta la posizione (id %s)", sym, order.id)
 
     if sells:
@@ -153,9 +154,9 @@ def execute(trading: TradingClient, sells: list, buys: list) -> int:
             symbol=sym, notional=notional, side=OrderSide.BUY, time_in_force=TimeInForce.DAY,
         ))
         cash -= notional
-        count += 1
+        order_ids.append(order.id)
         log.info("ORDINE ACQUISTO %s per $%.2f (id %s)", sym, notional, order.id)
-    return count
+    return order_ids
 
 
 # ---------------------------------------------------------------- main
@@ -197,7 +198,7 @@ def run(args) -> bool:
     if not trading.get_clock().is_open:
         log.info("Mercato chiuso: nessun ordine inviato.")
         return True
-    execute(trading, sells, buys)
+    fills.report_fills(trading, execute(trading, sells, buys), log, account_label="Conto copia")
     return True
 
 

@@ -1,7 +1,6 @@
 """Bot Telegram dei tuoi bot di trading: sempre acceso mentre il PC è acceso.
 
-  - Ti avvisa a OGNI operazione eseguita (o non eseguita) sui conti Alpaca paper:
-    conto principale e, se configurato, conto del bot copia.
+  - Gli avvisi sulle operazioni eseguite li mandano i bot stessi (fills.py), anche da GitHub Actions.
   - Risponde ai comandi (solo dalla tua chat, quella in TELEGRAM_CHAT_ID):
         /saldo      valore del conto, liquidità, guadagno/perdita di oggi
         /posizioni  azioni in portafoglio con guadagno/perdita
@@ -291,12 +290,9 @@ def main():
         save_state(state)
     log.info("Bot Telegram acceso (conti: %s)", ", ".join(accs))
 
-    last_fill_check, errors = 0.0, 0
+    errors = 0
     while True:
         try:
-            if time.time() - last_fill_check >= FILL_CHECK_SECONDS:
-                check_fills(token, chat_id, accs, state)
-                last_fill_check = time.time()
             handle_updates(token, chat_id, accs, state, timeout=0 if once else 25)
             errors = 0
         except Exception as exc:  # rete assente, PC appena risvegliato, Alpaca o Telegram giù...

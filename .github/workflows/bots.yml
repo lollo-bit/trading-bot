@@ -1,0 +1,88 @@
+# Bot di trading su GitHub Actions (conto Alpaca PAPER).
+# Gli orari di GitHub sono in UTC: ogni compito ha un orario per l'ora legale, uno per l'ora solare
+# e una riserva; cloud_run.py decide se c'è davvero qualcosa da fare (una sola volta al giorno, a borsa aperta).
+name: Bot di trading
+
+on:
+  schedule:
+    - cron: "35 13 * * 1-5"   # mattina: 9:35 New York con l'ora legale
+    - cron: "35 14 * * 1-5"   # mattina: 9:35 New York con l'ora solare
+    - cron: "35 15 * * 1-5"   # mattina: riserva se GitHub ha saltato o ritardato le precedenti
+    - cron: "20 20 * * 1-5"   # sera: 16:20 New York con l'ora legale
+    - cron: "20 21 * * 1-5"   # sera: 16:20 New York con l'ora solare
+  workflow_dispatch:
+    inputs:
+      compito:
+        description: "Cosa eseguire"
+        type: choice
+        options: [prova, mattina, sera]
+        default: prova
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-trading
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      ALPACA_PAPER: "true"
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      AI4TRADE_TOKEN: ${{ secrets.AI4TRADE_TOKEN }}
+      PYTHONIOENCODING: utf-8
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scegli il compito
+        id: compito
+        env:
+          EVENTO: ${{ github.event_name }}
+          SCELTA: ${{ inputs.compito }}
+          ORARIO: ${{ github.event.schedule }}
+        run: |
+          if [ "$EVENTO" = "workflow_dispatch" ]; then
+            COMPITO="$SCELTA"
+          else
+            case "$ORARIO" in
+              "20 20 * * 1-5"|"20 21 * * 1-5") COMPITO=sera ;;
+              *) COMPITO=mattina ;;
+            esac
+          fi
+          echo "Compito: $COMPITO"
+          echo "nome=$COMPITO" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installa le librerie
+        run: pip install -r requirements.txt
+
+      - name: Esegui
+        run: python cloud_run.py "${{ steps.compito.outputs.nome }}"
+
+      - name: Salva log, report e stato nel repository
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add logs reports state 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Niente da salvare."
+            exit 0
+          fi
+          git commit -m "Bot (${{ steps.compito.outputs.nome }}): log e report del $(TZ=America/New_York date +%F)"
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 10
+          done
+          echo "Non riesco a salvare nel repository" && exit 1
