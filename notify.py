@@ -39,10 +39,10 @@ def _ssl_context():
         return ssl.create_default_context()
 
 
-def _api(token: str, method: str, params: dict | None = None) -> dict:
+def _api(token: str, method: str, params: dict | None = None, timeout: int = 20) -> dict:
     data = urllib.parse.urlencode(params or {}).encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}", data=data)
-    with urllib.request.urlopen(req, timeout=20, context=_ssl_context()) as resp:
+    with urllib.request.urlopen(req, timeout=timeout, context=_ssl_context()) as resp:
         return json.loads(resp.read().decode())
 
 
