@@ -54,3 +54,31 @@
 2026-12-17 17:19:31  INFO     Piano: vendere ['AGL', 'CDNA', 'ETON', 'KOD', 'NTSK', 'ORKA', 'REPL', 'SLN', 'XERS', 'XNCR'] | tenere - | comprare -
 2026-12-17 17:19:31  INFO     Report scritto: /home/runner/work/trading-bot/trading-bot/reports/daily/screening-2026-12-17.md
 2026-12-17 17:19:31  INFO     ===== Fine =====
+2026-12-18 15:00:53  INFO     ===== Avvio bot forza relativa (GitHub) =====
+2026-12-18 15:00:54  INFO     Universo: 4079 azioni. Scarico i prezzi...
+2026-12-18 15:01:31  INFO     Analisi completata in 38 s: 1801 liquide, 102 passano i filtri.
+2026-12-18 15:01:31  INFO     Prime 10: PANW, SN, S, CRL, P, RBRK, ZS, HUM, FTNT, CRWD
+2026-12-18 15:01:31  INFO     Mercato: SPY 716.80, media 200 giorni 731.28 -> SOTTO: resto in liquidità, non compro
+2026-12-18 15:01:31  INFO     Piano: vendere ['AGL', 'CDNA', 'ETON', 'KOD', 'NTSK', 'ORKA', 'REPL', 'SLN', 'XERS', 'XNCR'] | tenere - | comprare -
+2026-12-18 15:01:31  INFO     ORDINE VENDITA AGL (id 4c58f15e-bc3b-465b-b200-c4377c4bb98c)
+2026-12-18 15:01:32  INFO     ORDINE VENDITA CDNA (id 966ae3ff-dd42-4c7a-9cf1-582060042ec3)
+2026-12-18 15:01:32  INFO     ORDINE VENDITA ETON (id e1d930c3-e804-4811-8e43-bc90072e0b77)
+2026-12-18 15:01:32  INFO     ORDINE VENDITA KOD (id 15aa6c7a-ea90-4062-8bd7-bd08baa0fdce)
+2026-12-18 15:01:32  INFO     ORDINE VENDITA NTSK (id 8b84110a-00be-4648-acd3-d04ae8c4fea3)
+2026-12-18 15:01:33  INFO     ORDINE VENDITA ORKA (id bafc91cb-a9f1-4836-b2e6-cf2c8a901976)
+2026-12-18 15:01:33  INFO     ORDINE VENDITA REPL (id 8c257d23-408a-4d5a-9e08-3a79b74a8ab2)
+2026-12-18 15:01:33  INFO     ORDINE VENDITA SLN (id 8833decb-8545-499f-99b0-82e714334895)
+2026-12-18 15:01:33  INFO     ORDINE VENDITA XERS (id 3dd9af63-0517-4642-ba28-258663f25be0)
+2026-12-18 15:01:33  INFO     ORDINE VENDITA XNCR (id f1b5ebf1-da94-448d-a3f8-9940b113bada)
+2026-12-18 15:01:38  INFO     Report scritto: /home/runner/work/trading-bot/trading-bot/reports/daily/screening-2026-12-18.md
+2026-12-18 15:01:40  INFO     Esito ordine: ✅ Vendita eseguita: AGL | 0.8747 az. a $106.51 = $93.16 (alle 16:01)
+2026-12-18 15:01:41  INFO     Esito ordine: ✅ Vendita eseguita: CDNA | 1.0025 az. a $89.09 = $89.31 (alle 16:01)
+2026-12-18 15:01:41  INFO     Esito ordine: ✅ Vendita eseguita: ETON | 1.3423 az. a $70.32 = $94.39 (alle 16:01)
+2026-12-18 15:01:42  INFO     Esito ordine: ✅ Vendita eseguita: KOD | 0.6267 az. a $129.21 = $80.97 (alle 16:01)
+2026-12-18 15:01:42  INFO     Esito ordine: ✅ Vendita eseguita: NTSK | 2.5956 az. a $39.21 = $101.77 (alle 16:01)
+2026-12-18 15:01:43  INFO     Esito ordine: ✅ Vendita eseguita: ORKA | 0.7260 az. a $120.67 = $87.61 (alle 16:01)
+2026-12-18 15:01:43  INFO     Esito ordine: ✅ Vendita eseguita: REPL | 3.7779 az. a $23.70 = $89.54 (alle 16:01)
+2026-12-18 15:01:44  INFO     Esito ordine: ✅ Vendita eseguita: SLN | 4.5198 az. a $19.88 = $89.85 (alle 16:01)
+2026-12-18 15:01:44  INFO     Esito ordine: ✅ Vendita eseguita: XERS | 4.4835 az. a $20.45 = $91.69 (alle 16:01)
+2026-12-18 15:01:46  INFO     Esito ordine: ✅ Vendita eseguita: XNCR | 2.2968 az. a $39.59 = $90.93 (alle 16:01)
+2026-12-18 15:01:48  INFO     ===== Fine =====
