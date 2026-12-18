@@ -13,7 +13,7 @@
 Uso:
     python telegram_bot.py           # resta acceso e risponde subito (sul PC)
     python telegram_bot.py --once    # legge i messaggi arrivati, risponde ed esce: è il modo in cui gira
-                                     # su GitHub Actions, ogni 30 minuti (vedi .github/workflows/telegram.yml)
+                                     # su GitHub Actions, ogni 20 minuti (vedi .github/workflows/telegram.yml)
 """
 
 import json
@@ -197,7 +197,7 @@ TEXT_AIUTO = (
     "/posizioni – azioni in portafoglio con guadagno/perdita\n"
     "/ordini – ordini di oggi\n\n"
     "Ti scrivo da solo ogni volta che un ordine viene eseguito.\n"
-    "I comandi li leggo ogni 30 minuti circa (dalle 7 a mezzanotte): la risposta può arrivare con un po' di ritardo.\n"
+    "I comandi li leggo ogni 20 minuti circa (dalle 7 a mezzanotte): la risposta può arrivare con un po' di ritardo.\n"
     "Da qui puoi solo guardare: gli ordini li fanno i bot."
 )
 COMMANDS = {"/saldo": text_saldo, "/posizioni": text_posizioni, "/ordini": text_ordini}
