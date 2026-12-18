@@ -7,9 +7,13 @@ on:
   schedule:
     - cron: "35 13 * * 1-5"   # mattina: 9:35 New York con l'ora legale
     - cron: "35 14 * * 1-5"   # mattina: 9:35 New York con l'ora solare
-    - cron: "35 15 * * 1-5"   # mattina: riserva se GitHub ha saltato o ritardato le precedenti
+    - cron: "35 15 * * 1-5"   # mattina: riserve se GitHub ha saltato o ritardato le precedenti
+    - cron: "35 16 * * 1-5"
+    - cron: "35 17 * * 1-5"
     - cron: "20 20 * * 1-5"   # sera: 16:20 New York con l'ora legale
     - cron: "20 21 * * 1-5"   # sera: 16:20 New York con l'ora solare
+    - cron: "20 22 * * 1-5"   # sera: riserve (il report si manda fino alle 23:59 di New York)
+    - cron: "20 23 * * 1-5"
   workflow_dispatch:
     inputs:
       compito:
@@ -67,7 +71,7 @@ jobs:
             COMPITO="$SCELTA"
           else
             case "$ORARIO" in
-              "20 20 * * 1-5"|"20 21 * * 1-5") COMPITO=sera ;;
+              "20 "*) COMPITO=sera ;;   # tutti gli orari della sera iniziano con il minuto 20
               *) COMPITO=mattina ;;
             esac
           fi
