@@ -41,7 +41,8 @@ NY = ZoneInfo("America/New_York")
 ROME = ZoneInfo("Europe/Rome")
 SINGLE_INSTANCE_PORT = 47201      # impedisce di avere due copie accese insieme
 MAX_COMMAND_AGE = 600             # sul PC: ignora comandi più vecchi di 10 minuti (es. scritti a PC spento)
-MAX_COMMAND_AGE_ONCE = 3600       # su GitHub (controllo ogni 20 minuti, a volte in ritardo): 1 ora
+MAX_COMMAND_AGE_ONCE = 86400      # su GitHub: 24 ore, perché GitHub a volte salta i controlli per ore
+LATE_NOTE_AFTER = 300            # oltre 5 minuti di ritardo la risposta lo dice (i dati sono comunque di adesso)
 
 KEYBOARD = json.dumps({
     "keyboard": [[{"text": "💰 Saldo"}, {"text": "📊 Posizioni"}], [{"text": "📋 Ordini"}, {"text": "❓ Aiuto"}]],
@@ -209,6 +210,7 @@ def handle_updates(token: str, chat_id: str, accs: dict, state: dict, timeout: i
     updates = notify._api(token, "getUpdates", {
         "offset": state.get("offset", 0), "timeout": timeout, "allowed_updates": json.dumps(["message"]),
     }, timeout=timeout + 15).get("result", [])
+    answered = set()   # se in ritardo arrivano più comandi uguali, si risponde una volta sola
     for u in updates:
         state["offset"] = u["update_id"] + 1
         save_state(state)
@@ -216,16 +218,21 @@ def handle_updates(token: str, chat_id: str, accs: dict, state: dict, timeout: i
         if str(msg.get("chat", {}).get("id")) != chat_id:
             log.warning("Messaggio ignorato da una chat sconosciuta (%s)", msg.get("chat", {}).get("id"))
             continue
-        if time.time() - msg.get("date", 0) > max_age:
+        age = time.time() - msg.get("date", 0)
+        if age > max_age:
             continue
         text = (msg.get("text") or "").strip()
         cmd = BUTTONS.get(text.lower(), text.split("@")[0].split(" ")[0].lower())
+        if cmd not in COMMANDS:
+            cmd = "aiuto"
+        if cmd in answered:
+            continue
+        answered.add(cmd)
         log.info("Comando ricevuto: %s", cmd)
+        late = f"⏱ Risposta in ritardo di {age / 60:.0f} minuti (GitHub ha avviato il controllo tardi); dati aggiornati a adesso.\n\n" \
+            if age > LATE_NOTE_AFTER else ""
         try:
-            if cmd in COMMANDS:
-                reply(token, chat_id, COMMANDS[cmd](accs))
-            else:
-                reply(token, chat_id, TEXT_AIUTO)
+            reply(token, chat_id, late + (COMMANDS[cmd](accs) if cmd in COMMANDS else TEXT_AIUTO))
         except Exception as exc:
             log.exception("Errore nel comando %s", cmd)
             reply(token, chat_id, f"⚠️ Non riesco a leggere i dati di Alpaca adesso: {exc}")

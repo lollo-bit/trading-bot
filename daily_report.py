@@ -9,7 +9,8 @@ Per ogni conto Alpaca paper (principale e, se configurato, quello del bot copia)
 
 Uso:
     python daily_report.py              # invia il report
-    python daily_report.py --scheduled  # solo tra le 16:05 e le 18:00 ora di New York, una volta al giorno
+    python daily_report.py --scheduled  # solo tra le 16:05 e le 23:59 ora di New York, una volta al giorno
+                                        # (finestra ampia: GitHub Actions avvia spesso con ore di ritardo)
     python daily_report.py --print      # lo mostra a schermo senza inviarlo
 """
 
@@ -29,7 +30,7 @@ import telegram_bot as tb
 
 BASE_DIR = Path(__file__).resolve().parent
 STATE_FILE = BASE_DIR / "state" / "daily_report.json"
-WINDOW = (time(16, 5), time(18, 0))
+WINDOW = (time(16, 5), time(23, 59))
 DD_LEVELS = [0.10, 0.20, 0.30]
 
 
@@ -115,11 +116,16 @@ def main():
     now_ny = datetime.now(tb.NY)
     today = str(now_ny.date())
     if "--scheduled" in args:
-        if not (WINDOW[0] <= now_ny.time() <= WINDOW[1]) or state.get("last_report") == today:
+        if state.get("last_report") == today:
+            print(f"Report serale già inviato oggi ({today}).")
+            return
+        if not (WINDOW[0] <= now_ny.time() <= WINDOW[1]):
+            print(f"Fuori dalla finestra del report ({now_ny:%H:%M} a New York, serve 16:05-23:59).")
             return
         main_client = tb.accounts()["principale"]
         if not main_client.get_calendar(GetCalendarRequest(start=now_ny.date(), end=now_ny.date())):
-            return   # oggi la borsa era chiusa
+            print("Oggi la borsa era chiusa: nessun report.")
+            return
     try:
         text = build_report(state)
     except Exception as exc:
@@ -129,6 +135,9 @@ def main():
         return
     if notify.send(text):
         state["last_report"] = today
+        print("Report serale inviato.")
+    else:
+        print("Invio del report su Telegram non riuscito: riprovo alla prossima esecuzione.")
     save_state(state)
 
 

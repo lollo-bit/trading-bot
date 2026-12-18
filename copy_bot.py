@@ -3,7 +3,7 @@
 Perché un secondo conto: le azioni copiate non si mescolano con quelle del bot forza relativa,
 che altrimenti le venderebbe perché non sono nella sua classifica.
 
-Ogni esecuzione (ogni 30 minuti a borsa aperta):
+Ogni esecuzione (ogni 20 minuti a borsa aperta):
   1. legge le posizioni pubbliche dei trader in copy_config.LEADERS (solo azioni USA, solo long);
   2. tiene fino a 10 azioni, quelle che pesano di più nei loro portafogli;
   3. vende quelle che i trader non hanno più e compra quelle nuove (9% del conto ciascuna).

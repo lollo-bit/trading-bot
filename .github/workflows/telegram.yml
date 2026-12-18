@@ -1,5 +1,5 @@
 # Comandi Telegram (/saldo, /posizioni, /ordini) e bot copia, ogni 20 minuti dalle 7 a mezzanotte circa
-# (orari in UTC). Con controlli più frequenti si supererebbero i minuti gratuiti di GitHub per i repository privati.
+# (orari in UTC). Il repository è pubblico, quindi i minuti di GitHub Actions sono illimitati.
 name: Telegram e bot copia
 
 on:
