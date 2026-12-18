@@ -1,10 +1,10 @@
-# Comandi Telegram (/saldo, /posizioni, /ordini) e bot copia, ogni 20 minuti dalle 7 a mezzanotte circa
+# Comandi Telegram (/saldo, /posizioni, /ordini) e bot copia, ogni 30 minuti dalle 7 a mezzanotte circa
 # (orari in UTC). Con controlli più frequenti si supererebbero i minuti gratuiti di GitHub per i repository privati.
 name: Telegram e bot copia
 
 on:
   schedule:
-    - cron: "*/20 6-22 * * *"
+    - cron: "*/30 6-22 * * *"   # 34 avvii al giorno: circa 1.050 minuti al mese sui 2.000 gratuiti
   workflow_dispatch:
 
 permissions:

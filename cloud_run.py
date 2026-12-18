@@ -3,7 +3,7 @@
     python cloud_run.py mattina   # bot medie AAPL + bot forza relativa, una sola volta al giorno, a borsa aperta
     python cloud_run.py sera      # report serale + pubblicazione su AI-Trader degli ordini rimasti indietro
     python cloud_run.py prova     # i due bot in modalità prova (nessun ordine): serve a controllare che tutto vada
-    python cloud_run.py frequente # ogni 20 minuti: risponde ai comandi Telegram, fa girare il bot copia
+    python cloud_run.py frequente # ogni 30 minuti: risponde ai comandi Telegram, fa girare il bot copia
                                   # e, se la sera è stata saltata da GitHub, manda lui il report serale
 
 GitHub avvia il workflow più volte (orari in UTC, ora legale e solare, più una riserva se GitHub salta
