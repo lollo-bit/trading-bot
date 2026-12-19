@@ -21,26 +21,12 @@ Se più varianti passano, vince quella con l'IS Calmar più alto.
 
 ## Modifiche
 
-### 2026-12-19 – Il bot medie passa da AAPL a NVDA (richiesta dell'utente)
-- **Prima:** il bot medie mobili 20/50 (`bot.py`) operava su AAPL, 1 azione per ordine.
-- **Dopo:** stesse regole su NVDA (`SYMBOL = "NVDA"`), 1 azione per ordine. Il bot forza relativa
-  esclude NVDA e anche AAPL (`EXCLUDE = ["NVDA", "AAPL"]`), così non vende eventuali azioni AAPL rimaste.
+### 2026-12-19 – Il bot medie segue AAPL e NVDA (richiesta dell'utente)
+- **Prima:** il bot medie mobili 20/50 (`bot.py`) operava solo su AAPL, 1 azione per ordine.
+- **Dopo:** stesse regole, separatamente, su AAPL e NVDA (`SYMBOLS = ["AAPL", "NVDA"]`), 1 azione per
+  ordine per ciascun titolo. Un errore su un titolo non ferma gli altri. Il bot forza relativa
+  esclude entrambi (`EXCLUDE = ["NVDA", "AAPL"]`).
 - **Nota:** modifica chiesta dall'utente, non dalla regola del backtest; nessun backtest fatto.
-
-### 2026-12-17 – Nuove regole per il bot forza relativa (manuale, Claude)
-- **Prima:** tutte le azioni USA liquide; finivano in classifica soprattutto piccole biotech con
-  notizie "tutto o niente" (429 giorni con movimenti oltre il 50% tra i titoli scelti).
-- **Dopo:** solo le 500 azioni più scambiate (`UNIVERSE_TOP = 500`), esclusi i titoli con un
-  movimento di oltre il 25% in un giorno negli ultimi 90 (`MAX_DAILY_MOVE = 0.25`), filtro di
-  mercato: con SPY sotto la media a 200 giorni il bot vende tutto e resta in liquidità
-  (`MARKET_FILTER = True`). Ispirate alle regole di A. Clenow, "Stocks on the Move".
-- **Numeri:** IS -4,9%/anno, MaxDD -76% → +26,6%/anno, MaxDD -32% (Calmar -0,06 → 0,84).
-  OOS -1,5%/anno, MaxDD -54% → +40,4%/anno, MaxDD -49% (Calmar -0,03 → 0,82).
-  SPY comprare e tenere: IS +11,8% / -34%, OOS +15,3% / -19%.
-- **Limiti:** l'universo è quello delle azioni quotate oggi (mancano le società fallite), quindi i
-  rendimenti assoluti sono ottimistici; i cali restano forti (da giugno 2026 tutte le varianti
-  momentum sono in calo del 40-45%).
-- Aggiunta l'opzione `POSITION_SIZING = "volatility"` (spenta) per i test futuri.
 
 ## Candidati in osservazione
 

@@ -1,4 +1,4 @@
-"""Bot di trading con incrocio di medie mobili (SMA) su Alpaca paper trading.
+"""Bot di trading con incrocio di medie mobili (SMA) su Alpaca paper trading, per ogni titolo di config.SYMBOLS.
 
 Uso:
     python bot.py              # calcola il segnale e, se c'è un incrocio, invia l'ordine
@@ -204,10 +204,24 @@ def trade(args, client, order_ids: list):
         log.info("Oggi (%s) la borsa USA è chiusa: nessuna operazione.", now_ny.date())
         return
 
-    closes = fetch_closes(config.SYMBOL, config.LOOKBACK_DAYS)
+    failed = []
+    for symbol in config.SYMBOLS:
+        try:
+            trade_symbol(args, client, order_ids, symbol)
+        except Exception:
+            # un errore su un titolo non deve fermare gli altri
+            log.exception("Errore su %s", symbol)
+            failed.append(symbol)
+    if failed:
+        raise RuntimeError(f"errore su {', '.join(failed)}")
+
+
+def trade_symbol(args, client, order_ids: list, symbol: str):
+    log.info("--- %s ---", symbol)
+    closes = fetch_closes(symbol, config.LOOKBACK_DAYS)
     signal, short_ma, long_ma = detect_crossover(closes, config.SHORT_WINDOW, config.LONG_WINDOW)
 
-    log.info("%s ultima chiusura %s: %.2f", config.SYMBOL, closes.index[-1].date(), closes.iloc[-1])
+    log.info("%s ultima chiusura %s: %.2f", symbol, closes.index[-1].date(), closes.iloc[-1])
     log.info("SMA%d: %.2f (giorno prima %.2f)", config.SHORT_WINDOW, short_ma.iloc[-1], short_ma.iloc[-2])
     log.info("SMA%d: %.2f (giorno prima %.2f)", config.LONG_WINDOW, long_ma.iloc[-1], long_ma.iloc[-2])
 
@@ -221,22 +235,22 @@ def trade(args, client, order_ids: list):
         log.info("Modalità --dry-run: nessun ordine inviato.")
         return
 
-    if has_open_orders(client, config.SYMBOL):
-        log.info("C'è già un ordine aperto su %s: non ne invio un altro.", config.SYMBOL)
+    if has_open_orders(client, symbol):
+        log.info("C'è già un ordine aperto su %s: non ne invio un altro.", symbol)
         return
 
-    held = current_position_qty(client, config.SYMBOL)
+    held = current_position_qty(client, symbol)
 
     if signal == "buy":
         if held >= config.TRADE_QTY:
-            log.info("Hai già %g azioni %s: acquisto saltato (evita doppi ordini).", held, config.SYMBOL)
+            log.info("Hai già %g azioni %s: acquisto saltato (evita doppi ordini).", held, symbol)
             return
-        order_ids.append(place_order(client, config.SYMBOL, config.TRADE_QTY, OrderSide.BUY).id)
+        order_ids.append(place_order(client, symbol, config.TRADE_QTY, OrderSide.BUY).id)
     else:
         if held < config.TRADE_QTY:
-            log.info("Hai %g azioni %s: niente da vendere (il bot non va allo scoperto).", held, config.SYMBOL)
+            log.info("Hai %g azioni %s: niente da vendere (il bot non va allo scoperto).", held, symbol)
             return
-        order_ids.append(place_order(client, config.SYMBOL, config.TRADE_QTY, OrderSide.SELL).id)
+        order_ids.append(place_order(client, symbol, config.TRADE_QTY, OrderSide.SELL).id)
 
 
 def main():
@@ -255,11 +269,11 @@ def main():
     log.info("===== Avvio bot (%s) =====", mode)
     try:
         if run(args) is not False:
-            notify.send_run_summary(f"Bot medie {config.SYMBOL} ({mode})", collector)
+            notify.send_run_summary(f"Bot medie {' + '.join(config.SYMBOLS)} ({mode})", collector)
     except Exception as exc:
         log.exception("Errore durante l'esecuzione")
         collector.lines.append(f"Errore: {exc}")
-        notify.send_run_summary(f"Bot medie {config.SYMBOL} ({mode}): ERRORE", collector, failed=True)
+        notify.send_run_summary(f"Bot medie {' + '.join(config.SYMBOLS)} ({mode}): ERRORE", collector, failed=True)
         sys.exit(1)
     finally:
         log.info("===== Fine =====")

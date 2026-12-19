@@ -2,7 +2,7 @@
 
 Cosa fa:
   - pubblica su AI-Trader gli ordini ESEGUITI sul conto Alpaca paper principale
-    (quelli del bot medie NVDA e del bot forza relativa);
+    (quelli del bot medie AAPL/NVDA e del bot forza relativa);
   - legge le posizioni pubbliche dei trader che vuoi copiare (usato da copy_bot.py).
 
 Se AI-Trader non è configurato o non risponde, i bot continuano a lavorare normalmente:
