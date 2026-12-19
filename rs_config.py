@@ -43,8 +43,8 @@ MARKET_SMA = 200
 # Peso dei rendimenti nel punteggio di forza relativa (giorni di borsa: peso)
 RS_WEIGHTS = {63: 0.4, 126: 0.2, 189: 0.2, 252: 0.2}   # 3, 6, 9 e 12 mesi
 
-# Titoli che il bot non tocca mai (AAPL è gestita dal bot delle medie, bot.py)
-EXCLUDE = ["AAPL"]
+# Titoli che il bot non tocca mai: AAPL e NVDA sono gestite dal bot delle medie (bot.py, config.SYMBOLS)
+EXCLUDE = ["NVDA", "AAPL"]
 
 # Borse considerate (NYSE Arca, BATS e OTC sono escluse: quasi solo ETF e titoli poco liquidi)
 EXCHANGES = ["NYSE", "NASDAQ", "AMEX", "TXSE"]
