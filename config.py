@@ -1,7 +1,7 @@
 """Impostazioni della strategia. Modifica questi valori per cambiare il comportamento del bot."""
 
 # Titolo da negoziare
-SYMBOL = "AAPL"
+SYMBOL = "NVDA"
 
 # Periodi delle medie mobili semplici (in giorni di borsa)
 SHORT_WINDOW = 20

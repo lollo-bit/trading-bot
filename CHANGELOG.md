@@ -21,6 +21,12 @@ Se più varianti passano, vince quella con l'IS Calmar più alto.
 
 ## Modifiche
 
+### 2026-12-19 – Il bot medie passa da AAPL a NVDA (richiesta dell'utente)
+- **Prima:** il bot medie mobili 20/50 (`bot.py`) operava su AAPL, 1 azione per ordine.
+- **Dopo:** stesse regole su NVDA (`SYMBOL = "NVDA"`), 1 azione per ordine. Il bot forza relativa
+  esclude NVDA e anche AAPL (`EXCLUDE = ["NVDA", "AAPL"]`), così non vende eventuali azioni AAPL rimaste.
+- **Nota:** modifica chiesta dall'utente, non dalla regola del backtest; nessun backtest fatto.
+
 ### 2026-12-17 – Nuove regole per il bot forza relativa (manuale, Claude)
 - **Prima:** tutte le azioni USA liquide; finivano in classifica soprattutto piccole biotech con
   notizie "tutto o niente" (429 giorni con movimenti oltre il 50% tra i titoli scelti).

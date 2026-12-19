@@ -1,6 +1,6 @@
 """Avvio dei bot da GitHub Actions (vedi .github/workflows/bots.yml).
 
-    python cloud_run.py mattina   # bot medie AAPL + bot forza relativa, una sola volta al giorno, a borsa aperta
+    python cloud_run.py mattina   # bot medie NVDA + bot forza relativa, una sola volta al giorno, a borsa aperta
     python cloud_run.py sera      # report serale + pubblicazione su AI-Trader degli ordini rimasti indietro
     python cloud_run.py prova     # i due bot in modalità prova (nessun ordine): serve a controllare che tutto vada
     python cloud_run.py frequente # ogni 20 minuti: risponde ai comandi Telegram, fa girare il bot copia
