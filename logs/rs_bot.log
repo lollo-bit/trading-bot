@@ -82,3 +82,11 @@
 2026-12-18 15:01:44  INFO     Esito ordine: ✅ Vendita eseguita: XERS | 4.4835 az. a $20.45 = $91.69 (alle 16:01)
 2026-12-18 15:01:46  INFO     Esito ordine: ✅ Vendita eseguita: XNCR | 2.2968 az. a $39.59 = $90.93 (alle 16:01)
 2026-12-18 15:01:48  INFO     ===== Fine =====
+2026-12-19 12:16:05  INFO     ===== Avvio bot forza relativa (dry-run) =====
+2026-12-19 12:16:05  INFO     Universo: 4079 azioni. Scarico i prezzi...
+2026-12-19 12:16:38  INFO     Analisi completata in 34 s: 1832 liquide, 127 passano i filtri.
+2026-12-19 12:16:38  INFO     Prime 10: PANW, S, SN, RBRK, CRL, P, CRWD, FTNT, ZS, U
+2026-12-19 12:16:38  INFO     Mercato: SPY 727.39, media 200 giorni 731.55 -> SOTTO: resto in liquidità, non compro
+2026-12-19 12:16:38  INFO     Piano: vendere - | tenere - | comprare -
+2026-12-19 12:16:38  INFO     Report scritto: /home/runner/work/trading-bot/trading-bot/reports/daily/screening-2026-12-19-prova.md
+2026-12-19 12:16:39  INFO     ===== Fine =====

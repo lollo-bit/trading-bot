@@ -64,3 +64,10 @@
 2026-12-18 15:00:52  INFO     SMA50: 345.42 (giorno prima 345.57)
 2026-12-18 15:00:52  INFO     Nessun incrocio tra gli ultimi due giorni: nessun ordine.
 2026-12-18 15:00:52  INFO     ===== Fine =====
+2026-12-19 12:16:01  INFO     ===== Avvio bot (dry-run) =====
+2026-12-19 12:16:01  INFO     AAPL ultima chiusura 2026-12-18: 337.76
+2026-12-19 12:16:01  INFO     SMA20: 344.90 (giorno prima 345.47)
+2026-12-19 12:16:01  INFO     SMA50: 345.37 (giorno prima 345.42)
+2026-12-19 12:16:01  INFO     Incrocio rilevato: segnale SELL
+2026-12-19 12:16:01  INFO     Modalità --dry-run: nessun ordine inviato.
+2026-12-19 12:16:04  INFO     ===== Fine =====
